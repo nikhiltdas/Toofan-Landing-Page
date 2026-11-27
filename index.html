@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toofan Rise – Spot it. Speak up. Rise.</title>
+<meta name="description" content="Toofan Rise is a free browser game where students learn to spot unsafe situations, ask for help and rise above peer pressure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --road:#2f3649; --road2:#3d455a; --amber:#f2b134; --amber-d:#c98a12;
+  --leaf:#5d9a50; --leaf-d:#2f6b3a; --sand:#ecdbb8; --sand-d:#d9c498;
+  --plum:#7b5a91; --ink:#1d2333; --paper:#fff9ec; --red:#e24b4b;
+  --font:'Fredoka','Trebuchet MS',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--sand);color:var(--ink);line-height:1.5;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--plum);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+
+/* HUD */
+.hud{position:sticky;top:10px;z-index:20;max-width:1100px;margin:10px auto 0;padding:0 20px}
+.hud-in{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);display:flex;align-items:center;gap:14px;padding:8px 14px;flex-wrap:wrap}
+.hearts{display:flex;gap:4px;font-size:20px}
+.hearts span:nth-child(n+2){filter:grayscale(1);opacity:.45}
+.stat{font-weight:700;font-size:18px;display:flex;align-items:center;gap:6px}
+.stat small{font-weight:500;font-size:12px;color:#6b6350;display:block;line-height:1}
+.spacer{flex:1}
+.btn{font-family:var(--font);font-weight:600;font-size:16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:14px;border:3px solid var(--ink);background:var(--paper);box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.btn.go{background:var(--amber)}
+.btn.big{font-size:22px;padding:14px 30px;border-radius:18px}
+.btn.sos{background:#fff;color:var(--red)}
+
+/* HERO = the street */
+.hero{position:relative;margin-top:-62px;padding-top:110px;background:var(--sand);}
+.hero h1{font-size:clamp(56px,13vw,150px);line-height:.9;font-weight:700;letter-spacing:-.02em;text-shadow:0 6px 0 var(--amber),0 8px 0 var(--ink);-webkit-text-stroke:3px var(--ink);color:var(--paper);paint-order:stroke fill}
+.hero h1 .rise{display:block;color:var(--amber);margin-left:.6em}
+.tag{font-size:clamp(20px,3vw,30px);font-weight:600;margin:28px 0 8px}
+.tag b{background:var(--ink);color:var(--amber);padding:2px 12px;border-radius:10px;margin-right:6px;display:inline-block;transform:rotate(-1.5deg)}
+.tag b:nth-child(2){transform:rotate(1.5deg);color:var(--paper)}
+.tag b:nth-child(3){transform:rotate(-1deg);background:var(--amber);color:var(--ink)}
+.lead{max-width:560px;font-size:19px;margin-bottom:26px}
+.cta{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:46px}
+
+.street{position:relative;height:300px;border-block:4px solid var(--ink);background:
+  linear-gradient(var(--sand) 0 80px,var(--sand-d) 80px 88px,var(--road) 88px 212px,var(--sand-d) 212px 220px,var(--sand) 220px);
+  overflow:hidden}
+.lane{position:absolute;left:0;right:0;top:148px;height:6px;background:repeating-linear-gradient(90deg,var(--amber) 0 44px,transparent 44px 88px);animation:lane 2s linear infinite}
+@keyframes lane{to{background-position:-88px 0}}
+.zebra{position:absolute;top:88px;width:70px;height:124px;background:repeating-linear-gradient(var(--paper) 0 12px,transparent 12px 24px)}
+.z1{left:18%}.z2{left:68%}
+.grass{position:absolute;left:0;right:0;bottom:0;height:80px;background:var(--leaf);border-top:4px solid var(--leaf-d)}
+.palm{position:absolute;bottom:50px;font-size:54px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.2))}
+.bench{position:absolute;top:44px;width:56px;height:14px;background:#7a4a2e;border-radius:4px}
+.car{position:absolute;top:110px;left:-120px;width:90px;height:40px;background:var(--amber);border:3px solid var(--ink);border-radius:10px;animation:drive 9s linear infinite}
+.car::before{content:"";position:absolute;right:6px;top:6px;width:22px;height:22px;background:#bfe3f0;border:2px solid var(--ink);border-radius:5px}
+@keyframes drive{to{left:105%}}
+.star{position:absolute;font-size:30px;background:none;border:0;cursor:pointer;animation:bob 2s ease-in-out infinite;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.star.got{animation:pop .5s forwards}
+@keyframes bob{50%{transform:translateY(-8px) rotate(12deg)}}
+@keyframes pop{to{transform:translateY(-50px) scale(1.8);opacity:0}}
+.npc{position:absolute;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;border:0;background:rgba(242,177,52,.28);box-shadow:0 0 0 3px var(--amber);font-size:34px;cursor:pointer;animation:ring 1.8s infinite}
+.npc::after{content:"!";position:absolute;top:-22px;width:26px;height:26px;border-radius:50%;background:var(--amber);border:3px solid var(--ink);font:700 15px/20px var(--font);color:var(--ink);text-align:center}
+@keyframes ring{50%{box-shadow:0 0 0 12px rgba(242,177,52,.25)}}
+.bubble{position:absolute;max-width:230px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;font-weight:500;font-size:15px;box-shadow:0 4px 0 var(--ink);z-index:5;display:none}
+.bubble.on{display:block}
+.player{position:absolute;bottom:40px;left:6%;font-size:40px;animation:walk 14s linear infinite alternate;z-index:3}
+.player::after{content:"";position:absolute;left:4px;right:4px;bottom:-4px;height:8px;border-radius:50%;background:rgba(0,0,0,.25);z-index:-1}
+@keyframes walk{to{left:84%}}
+.hint{text-align:center;font-weight:500;padding:12px;background:var(--ink);color:var(--paper);font-size:15px}
+
+/* sections */
+section{padding:76px 0}
+h2{font-size:clamp(32px,5vw,52px);line-height:1.05;margin-bottom:12px}
+.sub{max-width:600px;font-size:18px;margin-bottom:38px}
+.quests{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
+.quest{background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:22px;box-shadow:0 6px 0 var(--ink);transition:transform .15s}
+.quest:hover{transform:translateY(-6px) rotate(-1deg)}
+.quest:nth-child(even):hover{transform:translateY(-6px) rotate(1deg)}
+.quest .ico{width:64px;height:64px;border-radius:18px;border:3px solid var(--ink);display:grid;place-items:center;font-size:32px;margin-bottom:14px}
+.quest h3{font-size:24px}
+.quest p{font-size:16px;margin-top:6px}
+.q1 .ico{background:var(--amber)}.q2 .ico{background:#f6a7a7}.q3 .ico{background:#a8d79b}.q4 .ico{background:#cdb8e3}
+
+.dark{background:var(--road);color:var(--paper);border-block:4px solid var(--ink)}
+.dark .sub{color:#d8dbe6}
+.msg{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.msg blockquote{font-size:clamp(26px,3.6vw,40px);font-weight:600;line-height:1.2}
+.msg blockquote em{font-style:normal;color:var(--amber)}
+.rules{list-style:none;display:grid;gap:12px;padding:0}
+.rules li{background:var(--road2);border:3px solid #0f1320;border-radius:16px;padding:14px 18px;display:flex;gap:14px;align-items:center;font-size:18px;font-weight:500}
+.rules span{font-size:28px}
+
+.ranks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;align-items:end}
+.rank{text-align:center;background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:20px 14px 18px;box-shadow:0 6px 0 var(--ink)}
+.rank .badge{font-size:44px}
+.rank h3{font-size:26px}
+.rank p{font-size:15px}
+.rank:nth-child(2){padding-top:34px}.rank:nth-child(3){padding-top:48px}.rank:nth-child(4){padding-top:62px;background:var(--amber)}
+.xp{max-width:720px;margin:40px auto 0;height:26px;border:3px solid var(--ink);border-radius:99px;background:var(--paper);overflow:hidden}
+.xp i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--amber) 0 14px,#f7c860 14px 28px);transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+.xp-l{text-align:center;font-weight:600;margin-top:8px}
+
+.prize{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
+.chip{background:var(--paper);border:3px solid var(--ink);border-radius:99px;padding:10px 18px;font-weight:600;font-size:17px;box-shadow:0 4px 0 var(--ink)}
+
+.help{background:var(--paper);border:4px solid var(--red);border-radius:24px;padding:28px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+.help h2{font-size:32px}
+.help .nums{display:flex;gap:12px;flex-wrap:wrap}
+footer{background:var(--ink);color:#c9cde0;padding:34px 0;font-size:14px;text-align:center}
+footer b{color:var(--amber)}
+
+@media(max-width:760px){
+  .msg,.help{grid-template-columns:1fr}
+  .street{height:260px}
+  .hud-in .stat.hide{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="hud-in">
+    <div class="hearts" aria-label="3 lives"><span>❤️</span><span>❤️</span><span>❤️</span></div>
+    <div class="stat">⭐ <div><span id="score">0</span><small>Stars</small></div></div>
+    <div class="stat hide">🕵️ <div><span id="spots">0</span>/3<small>Spots</small></div></div>
+    <div class="spacer"></div>
+    <button class="btn" id="lang" aria-label="Switch language">മലയാളം</button>
+    <a class="btn sos" href="tel:112">📞 112</a>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Toofan<span class="rise">Rise</span></h1>
+    <p class="tag" id="tag"><b>Spot it.</b><b>Speak up.</b><b>Rise.</b></p>
+    <p class="lead" id="lead">A free browser game for students aged 10 to 18. Walk the streets, notice when a friend is in an unsafe spot, and learn exactly what to say and who to call.</p>
+    <div class="cta">
+      <!-- TODO: replace # with your deployed game URL -->
+      <a class="btn go big" id="play" href="#">▶ Play now</a>
+      <a class="btn big" href="#how">How it works</a>
+    </div>
+  </div>
+  <div class="street" id="street" aria-label="Animated street scene">
+    <div class="bench" style="left:12%"></div><div class="bench" style="left:55%"></div><div class="bench" style="left:86%"></div>
+    <div class="zebra z1"></div><div class="zebra z2"></div><div class="lane"></div><div class="car"></div>
+    <div class="grass"></div>
+    <span class="palm" style="left:4%">🌴</span><span class="palm" style="left:46%">🌴</span><span class="palm" style="left:90%">🌴</span>
+    <button class="star" style="left:30%;top:20px" aria-label="Collect star">✦</button>
+    <button class="star" style="left:48%;top:120px" aria-label="Collect star">✦</button>
+    <button class="star" style="left:76%;top:230px" aria-label="Collect star">✦</button>
+    <button class="npc" data-msg="A senior is pressuring my friend to try something. What do I do?" style="left:20%;top:14px;font-size:34px">🧑🏽</button>
+    <button class="npc" data-msg="My friend has changed lately. Maybe I should just ask: are you okay?" style="left:58%;top:224px">👩🏾</button>
+    <button class="npc" data-msg="A stranger in the chat is offering me a dangerous packet. Block, report, tell an adult." style="left:80%;top:14px">🧒🏻</button>
+    <div class="bubble" id="bubble"></div>
+    <div class="player" aria-hidden="true">🧑🏾‍🎒</div>
+  </div>
+  <div class="hint">Tap the ✦ stars and the ! characters. The game is the same: spot, then speak up.</div>
+</header>
+
+<section id="how">
+  <div class="wrap">
+    <h2>Your quests</h2>
+    <p class="sub">Four moves you will practise in the game. No lectures, no scary pictures.</p>
+    <div class="quests">
+      <div class="quest q1"><div class="ico">🔎</div><h3>Spot it</h3><p>Walk school, canteen, bus stand and turf. Notice mood changes and pressure before things get worse.</p></div>
+      <div class="quest q2"><div class="ico">📣</div><h3>Speak up</h3><p>One tap opens the help pop-up with helplines and a “tell a trusted adult” option. Your name can stay private.</p></div>
+      <div class="quest q3"><div class="ico">🛡️</div><h3>Shield a friend</h3><p>Say no with confidence. Help without judging. A friend who needs help is never a villain.</p></div>
+      <div class="quest q4"><div class="ico">🚀</div><h3>Rise</h3><p>Earn stars, badges and ranks, then spend them on STEM kits, books and cool things to make and build.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="wrap msg">
+    <blockquote>“Being brave isn’t going along with it. Being brave is <em>looking out for your friend</em>.”</blockquote>
+    <ul class="rules">
+      <li><span>🤝</span>You are never in trouble for telling.</li>
+      <li><span>🔒</span>No real names, no tracking, no ads.</li>
+      <li><span>💬</span>Practise the call before you ever need it.</li>
+      <li><span>🌈</span>Play in English or Malayalam.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Level up</h2>
+    <p class="sub">Every brave, healthy choice earns points. Keep going to reach Guardian.</p>
+    <div class="ranks">
+      <div class="rank"><div class="badge">🌱</div><h3>Recruit</h3><p>Start your first mission.</p></div>
+      <div class="rank"><div class="badge">⚔️</div><h3>Warrior</h3><p>Spot and report with confidence.</p></div>
+      <div class="rank"><div class="badge">🏅</div><h3>Captain</h3><p>Lead your friends to safer choices.</p></div>
+      <div class="rank"><div class="badge">👑</div><h3>Guardian</h3><p>The top rank. Others look up to you.</p></div>
+    </div>
+    <div class="xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><i id="xp"></i></div>
+    <p class="xp-l">Your next rank is closer than you think</p>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>Spend your stars</h2>
+    <p class="sub">The Warrior Market is coming soon. Stuff that sparks ideas and makes life more fun.</p>
+    <div class="prize">
+      <span class="chip">🔧 STEM kits</span><span class="chip">🧸 Educational toys</span><span class="chip">📚 Inspiring books</span>
+      <span class="chip">🎨 Art &amp; music</span><span class="chip">⚽ Sports gear</span><span class="chip">💻 Coding courses</span>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="help">
+      <div>
+        <h2>Need help right now?</h2>
+        <p>This is a game. In a real emergency, call. Only call for real emergencies: prank calls block help for others.</p>
+      </div>
+      <div class="nums">
+        <a class="btn sos big" href="tel:112">📞 112 Emergency</a>
+        <a class="btn big" href="tel:1098">🧒 1098 Childline</a>
+        <!-- TODO: add the verified official Toofan tip line number -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>Toofan Rise</b> is an awareness game inspired by Operation Toofan. It is not an official government reporting tool. In a real emergency, call 112.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var score=0, spots=0, seen={};
+  var $=function(id){return document.getElementById(id)};
+  function add(n){score+=n;$('score').textContent=score}
+
+  // collect stars
+  document.querySelectorAll('.star').forEach(function(s){
+    s.addEventListener('click',function(){
+      if(s.classList.contains('got'))return;
+      s.classList.add('got');add(5);
+      setTimeout(function(){s.classList.remove('got')},4000);
+    });
+  });
+
+  // spot characters
+  var bubble=$('bubble'), street=$('street'), hideT;
+  document.querySelectorAll('.npc').forEach(function(n,i){
+    n.addEventListener('click',function(){
+      bubble.textContent=n.dataset.msg;
+      var left=Math.min(n.offsetLeft, street.clientWidth-250);
+      bubble.style.left=Math.max(8,left)+'px';
+      bubble.style.top=(n.offsetTop<120? n.offsetTop+76 : n.offsetTop-90)+'px';
+      bubble.classList.add('on');
+      clearTimeout(hideT);hideT=setTimeout(function(){bubble.classList.remove('on')},4200);
+      if(!seen[i]){seen[i]=1;spots++;$('spots').textContent=spots;add(10)}
+    });
+  });
+
+  // xp bar fills when visible
+  var xp=$('xp');
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(e,o){
+      if(e[0].isIntersecting){xp.style.width='62%';o.disconnect()}
+    },{threshold:.6}).observe(xp);
+  } else xp.style.width='62%';
+
+  // language toggle (have a native speaker review the Malayalam)
+  var ml=false;
+  var T={
+    en:{tag:'<b>Spot it.</b><b>Speak up.</b><b>Rise.</b>',play:'▶ Play now',btn:'മലയാളം',
+        lead:'A free browser game for students aged 10 to 18. Walk the streets, notice when a friend is in an unsafe spot, and learn exactly what to say and who to call.'},
+    ml:{tag:'<b>കണ്ടെത്തൂ.</b><b>തുറന്നു പറയൂ.</b><b>ഉയരൂ.</b>',play:'▶ കളിക്കാം',btn:'English',
+        lead:'10 മുതൽ 18 വയസ്സുവരെയുള്ള വിദ്യാർത്ഥികൾക്കായുള്ള സൗജന്യ ഗെയിം. കൂട്ടുകാരൻ അപകടത്തിലാണെന്ന് തിരിച്ചറിയാനും എന്ത് പറയണം, ആരെ വിളിക്കണം എന്ന് പഠിക്കാനും കളിക്കൂ.'}
+  };
+  $('lang').addEventListener('click',function(){
+    ml=!ml;var t=T[ml?'ml':'en'];
+    $('tag').innerHTML=t.tag;$('play').textContent=t.play;$('lang').textContent=t.btn;$('lead').textContent=t.lead;
+    document.documentElement.lang=ml?'ml':'en';
+  });
+})();
+</script>
+</body>
+</html>
